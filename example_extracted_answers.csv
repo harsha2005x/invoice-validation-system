@@ -1,0 +1,32 @@
+invoice_number,invoice_date,due_date,seller,buyer,description,category,quantity,unit_price_inr,subtotal_inr,tax_rate_percent,tax_amount_inr,total_inr,currency
+INV-2026-001,05-01-2026,20-01-2026,abc tecnologies,Aarav Retail,IT support services,Service,1,1250,1250,5,62.5,1312.5,INR
+INV-2026-002,12-01-2026,11-02-2026,NorthStar Office Supplies,Wrong Customer Ltd,Office chairs,Furniture,2,1567,3134,12,376.08,3510.08,INR
+INV-2026-003,19-01-2026,,GreenLeaf Foods,Kaveri Stores,Printed cartons,Packaging,3,1884,5652,18,1017.36,6669.36,INR
+INV-2026-004,26-01-2026,10-02-2026,Vertex Digital Labs,Orchid Hospitals,Website development,Digital services,4,2201,8804,18,,10388.72,INR
+INV-2026-005,02-02-2026,04-03-2026,Sunrise Packaging,Crestview Academy,Courier charges,Logistics,5,2518,12590,12,1510.8,14100.8,INR
+INV-2026-006,09-02-2026,26-03-2026,Metroline Logistics,Silverline Traders,LED monitors,Electronics,1,2835,2835,5,141.75,2976.75,INR
+INV-2026-007,16-02-2026,03-03-2026,CloudBridge Systems,Mysore Central Mart,IT support services,Service,2,3152,6304,0,0,6304,INR
+INV-2026-008,23-02-2026,25-03-2026,Aster Home Decor,Aspire Wellness,Office chairs,Furniture,3,3469,10407,18,1873.26,12280.26,INR
+INV-2026-009,02-03-2026,16-04-2026,Pioneer Industrial Tools,Summit Auto Works,Printed cartons,Packaging,4,3786,15144,12,1817.28,16961.28,INR
+INV-2026-010,09-03-2026,24-03-2026,SilverOak Consulting,Oakwood Cafe,Website development,Digital services,5,4103,20515,18,3692.7,24207.7,INR
+INV-2026-011,16-03-2026,15-04-2026,BrightPath Education,Aarav Retail,Courier charges,Logistics,1,4420,4420,5,221,4641,INR
+INV-2026-012,23-03-2026,07-05-2026,UrbanNest Furniture,Meera Enterprises,LED monitors,Electronics,2,4737,9474,12,1136.88,10610.88,INR
+INV-2026-013,30-03-2026,14-04-2026,EverFresh Distributors,Kaveri Stores,IT support services,Service,3,5054,15162,18,2729.16,17891.16,INR
+INV-2026-014,06-04-2026,06-05-2026,NovaPrint Solutions,Orchid Hospitals,Office chairs,Furniture,4,5371,21484,18,3867.12,25351.12,INR
+INV-2026-015,13-04-2026,28-05-2026,CedarStone Interiors,Crestview Academy,Printed cartons,Packaging,5,5688,28440,12,3412.8,31852.8,INR
+INV-2026-016,20-04-2026,05-05-2026,AquaFlow Services,Silverline Traders,Website development,Digital services,1,6005,6005,5,300.25,6305.25,INR
+INV-2026-017,27-04-2026,27-05-2026,RedBrick Construction,Mysore Central Mart,Courier charges,Logistics,2,6322,12644,0,0,12644,INR
+INV-2026-018,04-05-2026,18-06-2026,PixelCraft Studio,Aspire Wellness,LED monitors,Electronics,3,6639,19917,18,3585.06,23502.06,INR
+INV-2026-019,11-05-2026,26-05-2026,GoldenRoute Couriers,Summit Auto Works,IT support services,Service,4,6956,27824,12,3338.88,31162.88,INR
+INV-2026-020,18-05-2026,17-06-2026,TrueNorth Electronics,Oakwood Cafe,Office chairs,Furniture,5,7273,36365,18,6545.7,42910.7,INR
+INV-2026-021,25-05-2026,09-07-2026,MapleWorks Manufacturing,Aarav Retail,Printed cartons,Packaging,1,7590,7590,5,379.5,7969.5,INR
+INV-2026-022,01-06-2026,16-06-2026,Skyline Safety Gear,Meera Enterprises,Website development,Digital services,2,7907,15814,12,1897.68,17711.68,INR
+INV-2026-023,08-06-2026,08-07-2026,FreshCart Wholesale,Kaveri Stores,Courier charges,Logistics,3,8224,24672,18,4440.96,29112.96,INR
+INV-2026-024,15-06-2026,30-07-2026,Orbit IT Services,Orchid Hospitals,LED monitors,Electronics,4,8541,34164,18,6149.52,40313.52,INR
+INV-2026-025,22-06-2026,07-07-2026,PrimeSource Stationery,Crestview Academy,IT support services,Service,5,8858,44290,12,5314.8,49604.8,INR
+INV-2026-026,29-06-2026,29-07-2026,BlueRiver Engineering,Silverline Traders,Office chairs,Furniture,1,9175,9175,5,458.75,9633.75,INR
+INV-2026-027,06-07-2026,20-08-2026,ClearView Marketing,Mysore Central Mart,Printed cartons,Packaging,2,9492,18984,0,0,18984,INR
+INV-2026-028,13-07-2026,28-07-2026,Hilltop Textiles,Aspire Wellness,Website development,Digital services,3,9809,29427,18,5296.86,34723.86,INR
+INV-2026-029,20-07-2026,19-08-2026,SwiftServe Maintenance,Summit Auto Works,Courier charges,Logistics,4,1376,5504,12,660.48,6164.48,INR
+INV-2026-030,27-07-2026,10-09-2026,AmberWave Enterprises,Oakwood Cafe,LED monitors,Electronics,5,1693,8465,18,1523.7,9988.7,INR
+INV-2026-999,05-01-2026,20-01-2026,BluePeak Technologies,Aarav Retail,IT support services,Service,1,1250,1250,5,62.5,1312.5,INR
