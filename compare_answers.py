@@ -11,49 +11,97 @@ One row should represent one invoice.
 """
 import argparse
 import csv
-from datetime import datetime
+from datetime import datetime, date
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 from openpyxl import load_workbook, Workbook
-from openpyxl.styles import Font, PatternFill, Alignment
+from openpyxl.styles import Font, PatternFill
 
 NUMERIC_FIELDS = {
     "quantity", "unit_price_inr", "subtotal_inr",
     "tax_rate_percent", "tax_amount_inr", "total_inr"
 }
 
+DATE_FIELDS = {"invoice_date", "due_date"}
+STATUSES = ["CORRECT", "WRONG", "MISSING", "TO CHECK", "MISSING INVOICE", "EXTRA INVOICE", "DUPLICATE INVOICE"]
+
 def clean(value):
     if value is None:
         return ""
     return str(value).strip()
-def normalize_date(value):
-    value = str(value).strip()
 
+def normalize_date(value):
+
+    if isinstance(value, date):
+        return value.strftime("%d-%m-%Y"), "VALID"
+    original = clean(value)
+
+    if not original:
+        return "", "MISSING"
+
+    # Supported date formats
     formats = [
         "%Y-%m-%d",
-        "%d-%m-%Y",
-        "%d/%m/%Y",
         "%Y/%m/%d",
+        "%d-%m-%Y",
+        "%m-%d-%Y",
+        "%d/%m/%Y",
+        "%m/%d/%Y",
         "%d-%b-%Y",
-        "%d-%m-%y",
-        "%d/%m/%y"
+        "%d-%B-%Y",
     ]
+
+    possible_dates = set()
 
     for fmt in formats:
         try:
-            return datetime.strptime(
-                value, fmt
-            ).strftime("%Y-%m-%d")
+            parsed_date = datetime.strptime(original, fmt)
+
+            normalized = parsed_date.strftime("%d-%m-%Y")
+
+            possible_dates.add(normalized)
+
         except ValueError:
             continue
 
-    return value
+    # No valid date found
+    if len(possible_dates) == 0:
+        return "", "TO CHECK"
+
+    # More than one possible interpretation
+    if len(possible_dates) > 1:
+        return "", "TO CHECK"
+
+    # Only one valid interpretation
+    return next(iter(possible_dates)), "VALID"
+
+def compare_dates(expected, actual):
+
+    expected_date, expected_status = normalize_date(expected)
+    actual_date, actual_status = normalize_date(actual)
+
+    # Check for missing extracted date
+    if actual_status == "MISSING":
+        status = "MISSING"
+
+    # Check for ambiguous or invalid dates
+    elif expected_status != "VALID" or actual_status != "VALID":
+        status = "TO CHECK"
+
+    # Compare normalized dates
+    elif expected_date == actual_date:
+        status = "CORRECT"
+
+    else:
+        status = "WRONG"
+
+    return expected_date, actual_date, status
 
 def same_value(field, expected, actual):
 
     # Compare dates
-    if field in ["invoice_date", "due_date"]:
-        return normalize_date(expected) == normalize_date(actual)
+    if field in DATE_FIELDS:
+        return compare_dates(expected, actual)[2] == "CORRECT"
 
     # Compare numerical values
     if field in NUMERIC_FIELDS:
@@ -107,19 +155,34 @@ def main():
     report = Workbook()
     detail = report.active
     detail.title = "Field Results"
-    detail.append(["invoice_number", "field", "expected", "actual", "status"])
+    detail.append(["invoice_number", "field", "expected", "actual",
+                   "normalized_expected_date", "normalized_actual_date", "status"])
 
     counts = Counter()
     missing_invoices = sorted(set(expected) - set(actual))
     extra_invoices = sorted(set(actual) - set(expected))
+
+    def add_result(invoice_id, field, expected_value, actual_value,
+                   normalized_expected, normalized_actual, status):
+        # Preserve original date strings exactly; prevent Excel formula interpretation.
+        if field in DATE_FIELDS:
+            expected_value = "" if expected_value is None else str(expected_value)
+            actual_value = "" if actual_value is None else str(actual_value)
+        detail.append([invoice_id, field, expected_value, actual_value,
+                       normalized_expected, normalized_actual, status])
+        for cell in detail[detail.max_row]:
+            if isinstance(cell.value, str):
+                cell.data_type = "s"
+        counts[status] += 1
 
     for invoice_id, expected_row in expected.items():
         if invoice_id not in actual:
             for field in headers:
                 if field == "invoice_number":
                     continue
-                detail.append([invoice_id, field, expected_row.get(field, ""), "", "MISSING INVOICE"])
-                counts["MISSING INVOICE"] += 1
+                expected_value = expected_row.get(field, "")
+                normalized_expected = normalize_date(expected_value)[0] if field in DATE_FIELDS else ""
+                add_result(invoice_id, field, expected_value, "", normalized_expected, "", "MISSING INVOICE")
             continue
 
         actual_row = actual[invoice_id]
@@ -128,35 +191,43 @@ def main():
                 continue
             expected_value = expected_row.get(field, "")
             actual_value = actual_row.get(field, "")
-            if clean(actual_value) == "":
+            normalized_expected = ""
+            normalized_actual = ""
+            if field in DATE_FIELDS:
+                normalized_expected, normalized_actual, status = compare_dates(expected_value, actual_value)
+            elif clean(actual_value) == "":
                 status = "MISSING"
             elif same_value(field, expected_value, actual_value):
                 status = "CORRECT"
             else:
                 status = "WRONG"
-            detail.append([invoice_id, field, expected_value, actual_value, status])
-            counts[status] += 1
+            add_result(invoice_id, field, expected_value, actual_value,
+                       normalized_expected, normalized_actual, status)
 
     for invoice_id in extra_invoices:
-        detail.append([invoice_id, "invoice_number", "Not in answer key", invoice_id, "EXTRA INVOICE"])
-        counts["EXTRA INVOICE"] += 1
+        add_result(invoice_id, "invoice_number", "Not in answer key", invoice_id, "", "", "EXTRA INVOICE")
 
     for invoice_id in duplicates:
-        detail.append([invoice_id, "invoice_number", "One record only", "Duplicate record found", "DUPLICATE INVOICE"])
-        counts["DUPLICATE INVOICE"] += 1
+        add_result(invoice_id, "invoice_number", "One record only", "Duplicate record found", "", "", "DUPLICATE INVOICE")
 
     for cell in detail[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="183153")
     detail.freeze_panes = "A2"
     detail.auto_filter.ref = detail.dimensions
-    widths = [20, 24, 24, 24, 20]
+    widths = [20, 24, 32, 32, 30, 30, 23]
+    colors = {"CORRECT": "E2F0D9", "WRONG": "FCE8E6", "MISSING": "FFF2CC",
+              "TO CHECK": "FCE4D6", "MISSING INVOICE": "FFF2CC",
+              "EXTRA INVOICE": "E7E6E6", "DUPLICATE INVOICE": "E7E6E6"}
+    for row in detail.iter_rows(min_row=2, min_col=7, max_col=7):
+        cell = row[0]
+        cell.fill = PatternFill("solid", fgColor=colors[cell.value])
     for i, width in enumerate(widths, 1):
         detail.column_dimensions[chr(64+i)].width = width
 
     summary = report.create_sheet("Summary")
     summary.append(["Result", "Count"])
-    for status in ["CORRECT", "WRONG", "MISSING", "MISSING INVOICE", "EXTRA INVOICE", "DUPLICATE INVOICE"]:
+    for status in STATUSES:
         summary.append([status, counts[status]])
     summary.append(["Expected invoices", len(expected)])
     summary.append(["Submitted invoices", len(actual)])
@@ -171,7 +242,7 @@ def main():
     report.save(args.output)
 
     print("\nVALIDATION COMPLETE")
-    for status in ["CORRECT", "WRONG", "MISSING", "MISSING INVOICE", "EXTRA INVOICE", "DUPLICATE INVOICE"]:
+    for status in STATUSES:
         print(f"{status:18} : {counts[status]}")
     print(f"Report saved to: {args.output}")
 
